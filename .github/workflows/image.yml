@@ -1,8 +1,9 @@
 name: image
 
 # Publishes the server's container image, which the self-hosting kit runs
-# (docs/self-hosting.md). A tag like v0.3.0 publishes that version and
-# moves `latest`; a run by hand publishes the commit it is run on.
+# (docs/self-hosting.md), for Intel and for ARM machines. A tag like v0.3.0
+# publishes that version and moves `latest`; a run by hand publishes the
+# commit it is run on.
 
 on:
   push:
@@ -17,13 +18,59 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/minus-sync
+
 jobs:
-  publish:
-    name: publish
-    runs-on: ubuntu-latest
+  # Each kind of machine builds its own image, on a runner of that kind:
+  # building ARM on an Intel runner means emulating it, which takes many
+  # times as long.
+  build:
+    name: build (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: server
+          platforms: linux/${{ matrix.arch }}
+          push: true
+          # One image for one kind of machine. `publish` joins the two
+          # under the names people pull.
+          tags: ${{ env.IMAGE }}:build-${{ github.sha }}-${{ matrix.arch }}
+          # Ties the package to this repository on GitHub.
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.licenses=MIT
+          # Without these the image is wrapped in a list of its own, which
+          # cannot be joined to another.
+          provenance: false
+          sbom: false
+          cache-from: type=gha,scope=${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.arch }}
+
+  publish:
+    name: publish
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
       - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
@@ -33,17 +80,20 @@ jobs:
       - uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
         id: meta
         with:
-          images: ghcr.io/${{ github.repository_owner }}/minus-sync
+          images: ${{ env.IMAGE }}
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
             type=sha,format=short
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
-        with:
-          context: server
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+      - name: Join the two under each name
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+          BUILT: ${{ env.IMAGE }}:build-${{ github.sha }}
+        run: |
+          names=()
+          while IFS= read -r tag; do
+            [ -n "$tag" ] && names+=(--tag "$tag")
+          done <<< "$TAGS"
+          docker buildx imagetools create "${names[@]}" "$BUILT-amd64" "$BUILT-arm64"
+          docker buildx imagetools inspect "${IMAGE}:sha-${GITHUB_SHA::7}"

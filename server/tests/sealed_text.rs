@@ -12,8 +12,8 @@ use minus_sync::graphql::types::OutboundQueueState;
 use minus_sync::services::{
     NewAttachment, NewMessage, NewQueueRow, ParticipantData, SendAs, Store, StoredLabel, sha256_hex,
 };
-use sqlx::PgPool;
 use sqlx::postgres::PgPoolOptions;
+use sqlx::{AssertSqlSafe, PgPool};
 use std::env;
 use tokio::sync::{Mutex, MutexGuard};
 use uuid::Uuid;
@@ -66,7 +66,10 @@ async fn everything_stored(pool: &PgPool) -> String {
     let mut all = String::new();
     for (table,) in tables {
         let rows: Vec<(String,)> =
-            sqlx::query_as(&format!("SELECT row_to_json(t)::text FROM \"{table}\" t"))
+            // The table names are the database's own list, read just above.
+            sqlx::query_as(AssertSqlSafe(format!(
+                "SELECT row_to_json(t)::text FROM \"{table}\" t"
+            )))
                 .fetch_all(pool)
                 .await
                 .expect("rows");

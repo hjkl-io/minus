@@ -337,7 +337,7 @@ impl Harness {
         Uuid::parse_str(json["sendMessage"]["row"]["id"].as_str().expect("id")).expect("uuid")
     }
 
-    async fn count(&self, sql: &str) -> i64 {
+    async fn count(&self, sql: &'static str) -> i64 {
         let (count,): (i64,) = sqlx::query_as(sql)
             .fetch_one(&self.pool)
             .await

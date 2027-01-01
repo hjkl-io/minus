@@ -26,7 +26,7 @@ use minus_sync::crypto::EnvelopeCrypto;
 use minus_sync::graphql::types::OutboundQueueState;
 use minus_sync::services::{NewQueueRow, Store};
 use sqlx::postgres::PgPoolOptions;
-use sqlx::{PgPool, Row};
+use sqlx::{AssertSqlSafe, PgPool, Row};
 use std::env;
 use std::thread;
 use tokio::time;
@@ -129,10 +129,13 @@ async fn connect(url: &str) -> PgPool {
             continue;
         }
         let quoted = format!("\"{}\"", name.replace('"', "\"\""));
-        sqlx::query(&format!("CREATE SCHEMA IF NOT EXISTS {quoted}"))
-            .execute(&pool)
-            .await
-            .expect("create test schema");
+        // The name is the test database's own search path, quoted above.
+        sqlx::query(AssertSqlSafe(format!(
+            "CREATE SCHEMA IF NOT EXISTS {quoted}"
+        )))
+        .execute(&pool)
+        .await
+        .expect("create test schema");
     }
     pool
 }

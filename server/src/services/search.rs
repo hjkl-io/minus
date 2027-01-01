@@ -1,7 +1,7 @@
 //! The fallback search over cached threads.
 
 use anyhow::Result;
-use sqlx::Row;
+use sqlx::{AssertSqlSafe, Row};
 use uuid::Uuid;
 
 use crate::graphql::types::{SearchConnection, SearchScope};
@@ -73,7 +73,9 @@ impl Store {
         let mut ids = Vec::new();
         let mut offset = 0i64;
         while threads.len() < limit && offset < SEARCH_REACH {
-            let rows = sqlx::query(&sql)
+            // Every part of the text is written in this file; what the
+            // person typed never enters it.
+            let rows = sqlx::query(AssertSqlSafe(sql.as_str()))
                 .bind(account_id)
                 .bind(SEARCH_PAGE)
                 .bind(offset)

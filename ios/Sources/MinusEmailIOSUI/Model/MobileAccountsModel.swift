@@ -595,10 +595,7 @@ public final class MobileAccountsModel: ObservableObject {
                     done()
                     return
                 }
-                for model in self.sessions.values where model.phase == .ready {
-                    await model.refreshAnnouncingNewMail()
-                }
-                await self.tellWidgets(before: done)
+                await self.fetchNews(before: done)
             }
         }
         center.onAction = { [weak self] action, threadID, target, done in

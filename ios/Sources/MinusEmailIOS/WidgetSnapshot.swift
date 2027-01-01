@@ -1,7 +1,7 @@
 import Foundation
 
-// This file is also compiled into the widget extension, which does not
-// link the package: it uses only Foundation.
+// This file is also compiled into the widget and notification extensions,
+// which do not link the package: it uses only Foundation.
 
 /// What the widgets show: the newest of the inbox and the coming events,
 /// as the app last saw them. The app writes it and the widgets read it;

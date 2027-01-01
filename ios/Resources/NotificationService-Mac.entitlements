@@ -9,6 +9,7 @@
 	<key>keychain-access-groups</key>
 	<array>
 		<string>$(AppIdentifierPrefix)email.minus.app.alerts</string>
+		<string>$(AppIdentifierPrefix)email.minus.app.widgets</string>
 	</array>
 </dict>
 </plist>

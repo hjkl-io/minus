@@ -35,19 +35,25 @@ struct MinusProvider: TimelineProvider {
 
     /// One entry for now and one for each moment the calendar's part
     /// changes by itself. News comes from the app, which asks for the
-    /// widgets to be drawn again when it has some.
+    /// widgets to be drawn again when it has some. The system may put
+    /// such a request off, so what was left is also read again after a
+    /// while, unasked.
     func getTimeline(in context: Context, completion: @escaping (Timeline<MinusEntry>) -> Void) {
         let now = Date()
         let kept = Self.kept()
-        let later = kept?.turningPoints(now: now, calendar: .current) ?? []
+        let again = now.addingTimeInterval(Self.readAgainAfter)
+        let later = (kept?.turningPoints(now: now, calendar: .current) ?? []).filter { $0 < again }
         let entries = ([now] + later.prefix(Self.most)).map { MinusEntry(date: $0, snapshot: kept) }
-        completion(Timeline(entries: entries, policy: .atEnd))
+        completion(Timeline(entries: entries, policy: .after(again)))
     }
 
+    /// Half an hour: the system allows a widget some forty to seventy
+    /// redraws a day, and the app's own requests come out of the same.
+    private static let readAgainAfter: TimeInterval = 1800
     private static let most = 12
 
     private static func kept() -> WidgetSnapshot? {
-        WidgetKeychain.read().flatMap { try? JSONDecoder().decode(WidgetSnapshot.self, from: $0) }
+        WidgetSnapshot.decoded(WidgetKeychain.read())
     }
 }
 

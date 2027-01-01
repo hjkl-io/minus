@@ -65,4 +65,7 @@ database.
 ## The server's image
 
 The **image** workflow publishes the container image the self-hosting kit
-runs. A tag like `v0.3.0` publishes that version and moves `latest`.
+runs. A tag like `v0.3.0` publishes that version and moves `latest`. Each
+name holds two images, one for Intel machines (`amd64`) and one for ARM
+(`arm64`: a Mac with Apple silicon, a Raspberry Pi, an ARM server), and
+Docker pulls the one for the machine it runs on.

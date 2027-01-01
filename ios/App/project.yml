@@ -48,6 +48,10 @@ targets:
       # so it compiles the two files the app has in it.
       - path: ../Sources/MinusEmailIOS/AlertSeal.swift
       - path: ../Sources/MinusEmailIOS/AlertKeychain.swift
+      # Telling the widgets of the mail an alert is about.
+      - path: ../Sources/MinusEmailIOS/WidgetSnapshot.swift
+      - path: ../Sources/MinusEmailIOS/WidgetSnapshot+News.swift
+      - path: ../Sources/MinusEmailIOS/WidgetKeychain.swift
     settings:
       base:
         PRODUCT_NAME: MinusEmailNotifications
@@ -69,6 +73,7 @@ targets:
       # with. The extension does not link the package, so it compiles the
       # files the app has in it.
       - path: ../Sources/MinusEmailIOS/WidgetSnapshot.swift
+      - path: ../Sources/MinusEmailIOS/WidgetSnapshot+News.swift
       - path: ../Sources/MinusEmailIOS/WidgetKeychain.swift
       - path: ../../swift/Sources/MinusEmailDesign/Color.swift
       - path: ../../swift/Sources/MinusEmailDesign/Spacing.swift
@@ -121,6 +126,10 @@ targets:
       - path: NotificationService
       - path: ../Sources/MinusEmailIOS/AlertSeal.swift
       - path: ../Sources/MinusEmailIOS/AlertKeychain.swift
+      # Telling the widgets of the mail an alert is about.
+      - path: ../Sources/MinusEmailIOS/WidgetSnapshot.swift
+      - path: ../Sources/MinusEmailIOS/WidgetSnapshot+News.swift
+      - path: ../Sources/MinusEmailIOS/WidgetKeychain.swift
     settings:
       base:
         PRODUCT_NAME: MinusEmailNotifications
@@ -140,6 +149,7 @@ targets:
       # with. The extension does not link the package, so it compiles the
       # files the app has in it.
       - path: ../Sources/MinusEmailIOS/WidgetSnapshot.swift
+      - path: ../Sources/MinusEmailIOS/WidgetSnapshot+News.swift
       - path: ../Sources/MinusEmailIOS/WidgetKeychain.swift
       - path: ../../swift/Sources/MinusEmailDesign/Color.swift
       - path: ../../swift/Sources/MinusEmailDesign/Spacing.swift

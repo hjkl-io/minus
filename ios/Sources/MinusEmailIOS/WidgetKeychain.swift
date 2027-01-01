@@ -2,8 +2,8 @@ import Foundation
 #if canImport(Security)
 import Security
 
-// This file is also compiled into the widget extension, which does not
-// link the package: it uses only Foundation and Security.
+// This file is also compiled into the widget and notification extensions,
+// which do not link the package: it uses only Foundation and Security.
 
 /// Where the app leaves what the widgets show (`WidgetSnapshot`): a
 /// Keychain group the app and its widget extension share, on this device

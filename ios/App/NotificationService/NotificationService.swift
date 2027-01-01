@@ -1,5 +1,8 @@
 import Intents
 import UserNotifications
+#if canImport(WidgetKit)
+import WidgetKit
+#endif
 
 #if canImport(UIKit)
 import UIKit
@@ -45,6 +48,7 @@ final class NotificationService: UNNotificationServiceExtension {
         if info["threadId"] is String {
             content.categoryIdentifier = "MINUS_MAIL"
         }
+        Self.tellWidgets(thread: info["threadId"] as? String, sender: shown, subject: content.title)
         guard !shown.isEmpty else {
             contentHandler(content)
             deliver = nil
@@ -129,6 +133,24 @@ final class NotificationService: UNNotificationServiceExtension {
         info["sealed"] = nil
         info["minus"] = nil
         content.userInfo = info
+    }
+
+    /// Puts the mail first in what the widgets show. The system shows an
+    /// alert without starting the app, which is who tells the widgets
+    /// otherwise: without this an alert could arrive and a widget beside
+    /// it not know of the mail.
+    private static func tellWidgets(thread: String?, sender: String, subject: String) {
+        guard let thread, !thread.isEmpty,
+              let kept = WidgetSnapshot.decoded(WidgetKeychain.read()),
+              let prefix = AlertKeychain.teamPrefix()
+        else { return }
+        let news = WidgetSnapshot.Mail(id: thread, sender: sender, subject: subject, date: Date(), unread: true)
+        guard let data = try? JSONEncoder().encode(kept.announcing(news)),
+              WidgetKeychain.save(data, prefix: prefix)
+        else { return }
+        #if canImport(WidgetKit)
+        WidgetCenter.shared.reloadAllTimelines()
+        #endif
     }
 
     override func serviceExtensionTimeWillExpire() {

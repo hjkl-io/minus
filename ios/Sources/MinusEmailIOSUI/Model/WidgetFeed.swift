@@ -1,5 +1,6 @@
 import MinusEmailCore
 import MinusEmailIOS
+import Combine
 import Foundation
 #if canImport(WidgetKit)
 import WidgetKit
@@ -10,33 +11,72 @@ import WidgetKit
 /// the events of the coming days.
 @MainActor
 final class WidgetFeed {
-    /// Each account's inbox as last seen. An account showing another list
-    /// keeps what it had: its inbox is not what is on screen.
+    /// Each account's inbox as last seen.
     private var mail: [String: [WidgetSnapshot.Mail]] = [:]
     private var events: [WidgetSnapshot.Event] = []
     private var hasCalendar = false
     private var calendarReadAt = Date.distantPast
-    private var written: WidgetSnapshot?
+
+    /// One watch on each account's mail, by the account it is of.
+    private var watches: [ObjectIdentifier: AnyCancellable] = [:]
 
     /// The calendar is read for the widgets no more often than this: the
     /// app comes forward far more often than a calendar changes.
     private static let calendarEvery: TimeInterval = 600
 
-    /// Writes what the widgets show, when it has changed. The calendar is
-    /// asked for when it has not been for a while; the mail is what the
-    /// accounts already hold.
+    /// Calls `changed` whenever the list or the count of unread mail of
+    /// one of `sessions` changes; a burst of changes is told once. An
+    /// account already watched is not watched twice.
+    func follow(_ sessions: [String: MobileAppModel], changed: @escaping @MainActor () -> Void) {
+        let present = Set(sessions.values.map { ObjectIdentifier($0) })
+        watches = watches.filter { present.contains($0.key) }
+        for model in sessions.values where watches[ObjectIdentifier(model)] == nil {
+            watches[ObjectIdentifier(model)] = model.$threads
+                .map { _ in () }
+                .merge(with: model.$unreadCount.map { _ in () })
+                // Both tell of a value at once when watched: that is not news.
+                .dropFirst(2)
+                .debounce(for: .seconds(1), scheduler: DispatchQueue.main)
+                .sink { _ in
+                    MainActor.assumeIsolated { changed() }
+                }
+        }
+    }
+
+    /// Writes what the widgets show, when it has changed. The mail is
+    /// what the accounts already hold, and is written first: the calendar
+    /// is asked for over the network, and out of sight the system may
+    /// stop the app before an answer comes.
     func update(_ sessions: [String: MobileAppModel]) async {
         let ready = sessions.filter { $0.value.phase == .ready && !$0.value.isDemo }
-        if Date().timeIntervalSince(calendarReadAt) > Self.calendarEvery, !ready.isEmpty {
-            calendarReadAt = Date()
-            await readCalendar(of: Array(ready.values))
+        // An account still starting is not a signed-out one.
+        if ready.isEmpty, sessions.values.contains(where: { $0.phase == .launching }) {
+            return
         }
+        await readMail(of: ready)
+        write(snapshot(of: ready))
+        guard !ready.isEmpty, Date().timeIntervalSince(calendarReadAt) > Self.calendarEvery else { return }
+        calendarReadAt = Date()
+        await readCalendar(of: Array(ready.values))
+        write(snapshot(of: ready))
+    }
+
+    /// An account showing another list still has an inbox: it is read
+    /// from what the device keeps.
+    private func readMail(of ready: [String: MobileAppModel]) async {
         mail = mail.filter { ready[$0.key] != nil }
-        for (key, model) in ready where model.mailboxView == .inbox {
-            mail[key] = model.threads.prefix(WidgetSnapshot.mailLimit).map(Self.line)
+        for (key, model) in ready {
+            if model.mailboxView == .inbox {
+                mail[key] = model.threads.prefix(WidgetSnapshot.mailLimit).map(Self.line)
+            } else if let kept = try? await model.mailbox?.threads(in: .inbox, limit: WidgetSnapshot.mailLimit) {
+                mail[key] = kept.threads.prefix(WidgetSnapshot.mailLimit).map(Self.line)
+            }
         }
+    }
+
+    private func snapshot(of ready: [String: MobileAppModel]) -> WidgetSnapshot {
         let newest = mail.values.joined().sorted { $0.date > $1.date }
-        let snapshot = WidgetSnapshot(
+        return WidgetSnapshot(
             savedAt: Date(),
             signedIn: !ready.isEmpty,
             unread: ready.values.reduce(0) { $0 + $1.unreadCount },
@@ -44,7 +84,6 @@ final class WidgetFeed {
             events: ready.isEmpty ? [] : events,
             hasCalendar: !ready.isEmpty && hasCalendar
         )
-        write(snapshot)
     }
 
     private func readCalendar(of models: [MobileAppModel]) async {
@@ -76,16 +115,17 @@ final class WidgetFeed {
     }
 
     /// Only a change is written: the widgets are redrawn on each one, and
-    /// the system counts how often an app asks for that.
+    /// the system counts how often an app asks for that. What was written
+    /// last is read back, not remembered: the extension that draws an
+    /// alert writes there too.
     private func write(_ snapshot: WidgetSnapshot) {
-        var same = snapshot
-        same.savedAt = written?.savedAt ?? snapshot.savedAt
-        guard same != written else { return }
+        if let kept = WidgetSnapshot.decoded(WidgetKeychain.read()), kept.showsTheSame(as: snapshot) {
+            return
+        }
         guard let prefix = AlertKeychain.teamPrefix(),
               let data = try? JSONEncoder().encode(snapshot),
               WidgetKeychain.save(data, prefix: prefix)
         else { return }
-        written = snapshot
         #if canImport(WidgetKit)
         WidgetCenter.shared.reloadAllTimelines()
         #endif

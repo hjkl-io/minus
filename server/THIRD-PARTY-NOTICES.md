@@ -655,7 +655,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ## Community Data License Agreement Permissive 2.0
 
 Used by:
-- webpki-roots 0.26.11 (https://github.com/rustls/webpki-roots)
 - webpki-roots 1.0.11 (https://github.com/rustls/webpki-roots)
 
 ```text
@@ -827,7 +826,45 @@ THE SOFTWARE.
 ## MIT License
 
 Used by:
-- md-5 0.10.6 (https://github.com/RustCrypto/hashes)
+- sqlx-core 0.9.1 (https://github.com/launchbadge/sqlx)
+- sqlx-macros-core 0.9.1 (https://github.com/launchbadge/sqlx)
+- sqlx-macros 0.9.1 (https://github.com/launchbadge/sqlx)
+- sqlx-postgres 0.9.1 (https://github.com/launchbadge/sqlx)
+- sqlx 0.9.1 (https://github.com/launchbadge/sqlx)
+
+```text
+Copyright (C) SQLx Contributors
+Portions of this work Copyright (C) LaunchBadge, LLC
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+```
+
+## MIT License
+
+Used by:
 - sha1 0.10.7 (https://github.com/RustCrypto/hashes)
 - sha2 0.10.9 (https://github.com/RustCrypto/hashes)
 
@@ -1410,7 +1447,7 @@ DEALINGS IN THE SOFTWARE.
 ## MIT License
 
 Used by:
-- hkdf 0.12.4 (https://github.com/RustCrypto/KDFs/)
+- hkdf 0.13.0 (https://github.com/RustCrypto/KDFs/)
 
 ```text
 Copyright (c) 2015-2018 Vlad Filippov
@@ -1517,7 +1554,7 @@ DEALINGS IN THE SOFTWARE.
 ## MIT License
 
 Used by:
-- hashbrown 0.15.5 (https://github.com/rust-lang/hashbrown)
+- hashbrown 0.16.1 (https://github.com/rust-lang/hashbrown)
 - hashbrown 0.17.1 (https://github.com/rust-lang/hashbrown)
 
 ```text
@@ -1817,6 +1854,44 @@ THE SOFTWARE.
 ## MIT License
 
 Used by:
+- md-5 0.11.0 (https://github.com/RustCrypto/hashes)
+- sha2 0.11.0 (https://github.com/RustCrypto/hashes)
+
+```text
+Copyright (c) 2016-2026 The RustCrypto Project Developers
+Copyright (c) 2016 Artyom Pavlov
+Copyright (c) 2009-2013 Mozilla Foundation
+Copyright (c) 2006-2009 Graydon Hoare
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+```
+
+## MIT License
+
+Used by:
 - tungstenite 0.29.0 (https://github.com/snapview/tungstenite-rs)
 
 ```text
@@ -1847,7 +1922,7 @@ THE SOFTWARE.
 
 Used by:
 - digest 0.10.7 (https://github.com/RustCrypto/traits)
-- hmac 0.12.1 (https://github.com/RustCrypto/MACs)
+- hmac 0.13.0 (https://github.com/RustCrypto/MACs)
 
 ```text
 Copyright (c) 2017 Artyom Pavlov
@@ -1944,42 +2019,7 @@ THE SOFTWARE.
 ## MIT License
 
 Used by:
-- plain 0.2.3 (https://github.com/randomites/plain)
-
-```text
-Copyright (c) 2017 Plain contributors
-
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the "Software"), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
-
-```
-
-## MIT License
-
-Used by:
 - redox_syscall 0.5.18 (https://gitlab.redox-os.org/redox-os/syscall)
-- redox_syscall 0.9.5 (https://gitlab.redox-os.org/redox-os/kernel)
 
 ```text
 Copyright (c) 2017 Redox OS Developers
@@ -2177,6 +2217,41 @@ Used by:
 
 ```text
 Copyright (c) 2017 tokio-jsonrpc developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+```
+
+## MIT License
+
+Used by:
+- digest 0.11.3 (https://github.com/RustCrypto/traits)
+
+```text
+Copyright (c) 2017-2025 RustCrypto Developers
+Copyright (c) 2017 Artyom Pavlov
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -2437,11 +2512,79 @@ DEALINGS IN THE SOFTWARE.
 ## MIT License
 
 Used by:
+- block-buffer 0.12.3 (https://github.com/RustCrypto/utils)
+
+```text
+Copyright (c) 2018-2025 The RustCrypto Project Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+```
+
+## MIT License
+
+Used by:
 - getrandom 0.3.4 (https://github.com/rust-random/getrandom)
 
 ```text
 Copyright (c) 2018-2025 The rust-random Project Developers
 Copyright (c) 2014 The Rust Project Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+```
+
+## MIT License
+
+Used by:
+- rand_core 0.10.1 (https://github.com/rust-random/rand_core)
+
+```text
+Copyright (c) 2018-2026 The Rand Project Developers
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -2911,11 +3054,10 @@ DEALINGS IN THE SOFTWARE.
 ## MIT License
 
 Used by:
-- iana-time-zone-haiku 0.1.2 (https://github.com/strawlab/iana-time-zone)
-- iana-time-zone 0.1.65 (https://github.com/strawlab/iana-time-zone)
+- chacha20 0.10.2 (https://github.com/RustCrypto/stream-ciphers)
 
 ```text
-Copyright (c) 2020 Andrew D. Straw
+Copyright (c) 2019-2026 The RustCrypto Project Developers
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -2946,14 +3088,11 @@ DEALINGS IN THE SOFTWARE.
 ## MIT License
 
 Used by:
-- sqlx-core 0.8.6 (https://github.com/launchbadge/sqlx)
-- sqlx-macros-core 0.8.6 (https://github.com/launchbadge/sqlx)
-- sqlx-macros 0.8.6 (https://github.com/launchbadge/sqlx)
-- sqlx-postgres 0.8.6 (https://github.com/launchbadge/sqlx)
-- sqlx 0.8.6 (https://github.com/launchbadge/sqlx)
+- iana-time-zone-haiku 0.1.2 (https://github.com/strawlab/iana-time-zone)
+- iana-time-zone 0.1.65 (https://github.com/strawlab/iana-time-zone)
 
 ```text
-Copyright (c) 2020 LaunchBadge, LLC
+Copyright (c) 2020 Andrew D. Straw
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -3018,10 +3157,113 @@ DEALINGS IN THE SOFTWARE.
 ## MIT License
 
 Used by:
+- cpufeatures 0.3.1 (https://github.com/RustCrypto/utils)
+
+```text
+Copyright (c) 2020-2026 The RustCrypto Project Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+```
+
+## MIT License
+
+Used by:
 - crypto-common 0.1.7 (https://github.com/RustCrypto/traits)
 
 ```text
 Copyright (c) 2021 RustCrypto Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+```
+
+## MIT License
+
+Used by:
+- crypto-common 0.2.2 (https://github.com/RustCrypto/traits)
+
+```text
+Copyright (c) 2021-2026 RustCrypto Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+```
+
+## MIT License
+
+Used by:
+- cmov 0.5.4 (https://github.com/RustCrypto/utils)
+- hybrid-array 0.4.16 (https://github.com/RustCrypto/hybrid-array)
+
+```text
+Copyright (c) 2022-2026 The RustCrypto Project Developers
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -3108,6 +3350,40 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+```
+
+## MIT License
+
+Used by:
+- ctutils 0.4.2 (https://github.com/RustCrypto/utils)
+
+```text
+Copyright (c) 2025-2026 The RustCrypto Project Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
 
 ```
 
@@ -3248,11 +3524,9 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ## MIT License
 
 Used by:
-- rand 0.8.8 (https://github.com/rust-random/rand)
+- rand 0.10.3 (https://github.com/rust-random/rand)
 - rand 0.9.5 (https://github.com/rust-random/rand)
-- rand_chacha 0.3.1 (https://github.com/rust-random/rand)
 - rand_chacha 0.9.0 (https://github.com/rust-random/rand)
-- rand_core 0.6.4 (https://github.com/rust-random/rand)
 - rand_core 0.9.5 (https://github.com/rust-random/rand)
 
 ```text
@@ -3773,37 +4047,28 @@ Used by:
 - async-stream-impl 0.3.6 (https://github.com/tokio-rs/async-stream)
 - async-stream 0.3.6 (https://github.com/tokio-rs/async-stream)
 - chrono 0.4.45 (https://github.com/chronotope/chrono)
+- objc2-core-foundation 0.3.2 (https://github.com/madsmtm/objc2)
+- objc2-system-configuration 0.3.2 (https://github.com/madsmtm/objc2)
 - r-efi 5.3.0 (https://github.com/r-efi/r-efi)
 - r-efi 6.0.0 (https://github.com/r-efi/r-efi)
 - wasip2 1.0.1+wasi-0.2.4 (https://github.com/bytecodealliance/wasi-rs)
-- wasite 0.1.0 (https://github.com/ardaku/wasite)
-- whoami 1.6.1 (https://github.com/ardaku/whoami)
+- whoami 2.1.3 (https://github.com/ardaku/whoami)
 - windows-core 0.62.2 (https://github.com/microsoft/windows-rs)
 - windows-implement 0.60.2 (https://github.com/microsoft/windows-rs)
 - windows-interface 0.59.3 (https://github.com/microsoft/windows-rs)
 - windows-link 0.2.1 (https://github.com/microsoft/windows-rs)
 - windows-result 0.4.1 (https://github.com/microsoft/windows-rs)
 - windows-strings 0.5.1 (https://github.com/microsoft/windows-rs)
-- windows-sys 0.48.0 (https://github.com/microsoft/windows-rs)
 - windows-sys 0.52.0 (https://github.com/microsoft/windows-rs)
-- windows-sys 0.59.0 (https://github.com/microsoft/windows-rs)
 - windows-sys 0.61.2 (https://github.com/microsoft/windows-rs)
-- windows-targets 0.48.5 (https://github.com/microsoft/windows-rs)
 - windows-targets 0.52.6 (https://github.com/microsoft/windows-rs)
-- windows_aarch64_gnullvm 0.48.5 (https://github.com/microsoft/windows-rs)
 - windows_aarch64_gnullvm 0.52.6 (https://github.com/microsoft/windows-rs)
-- windows_aarch64_msvc 0.48.5 (https://github.com/microsoft/windows-rs)
 - windows_aarch64_msvc 0.52.6 (https://github.com/microsoft/windows-rs)
-- windows_i686_gnu 0.48.5 (https://github.com/microsoft/windows-rs)
 - windows_i686_gnu 0.52.6 (https://github.com/microsoft/windows-rs)
 - windows_i686_gnullvm 0.52.6 (https://github.com/microsoft/windows-rs)
-- windows_i686_msvc 0.48.5 (https://github.com/microsoft/windows-rs)
 - windows_i686_msvc 0.52.6 (https://github.com/microsoft/windows-rs)
-- windows_x86_64_gnu 0.48.5 (https://github.com/microsoft/windows-rs)
 - windows_x86_64_gnu 0.52.6 (https://github.com/microsoft/windows-rs)
-- windows_x86_64_gnullvm 0.48.5 (https://github.com/microsoft/windows-rs)
 - windows_x86_64_gnullvm 0.52.6 (https://github.com/microsoft/windows-rs)
-- windows_x86_64_msvc 0.48.5 (https://github.com/microsoft/windows-rs)
 - windows_x86_64_msvc 0.52.6 (https://github.com/microsoft/windows-rs)
 
 ```text
@@ -3994,10 +4259,9 @@ Used by:
 - async-trait 0.1.92 (https://github.com/dtolnay/async-trait)
 - atomic-waker 1.1.2 (https://github.com/smol-rs/atomic-waker)
 - displaydoc 0.2.7 (https://github.com/yaahc/displaydoc)
-- etcetera 0.8.0 (https://github.com/lunacookies/etcetera)
+- etcetera 0.11.0 (https://github.com/lunacookies/etcetera)
 - event-listener 5.4.2 (https://github.com/smol-rs/event-listener)
 - fastrand 2.5.0 (https://github.com/smol-rs/fastrand)
-- home 0.5.11 (https://github.com/rust-lang/cargo)
 - itoa 1.0.18 (https://github.com/dtolnay/itoa)
 - lazy_static 1.5.1 (https://github.com/rust-lang-nursery/lazy-static.rs)
 - linux-raw-sys 0.12.1 (https://github.com/sunfishcode/linux-raw-sys)
@@ -4627,7 +4891,7 @@ SOFTWARE.
 ## MIT License
 
 Used by:
-- hashlink 0.10.0 (https://github.com/kyren/hashlink)
+- hashlink 0.11.1 (https://github.com/djc/hashlink)
 
 ```text
 This work is derived in part from the `linked-hash-map` crate, Copyright (c)
@@ -5214,7 +5478,7 @@ ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation a
 ## zlib License
 
 Used by:
-- foldhash 0.1.5 (https://github.com/orlp/foldhash)
+- foldhash 0.2.0 (https://github.com/orlp/foldhash)
 
 ```text
 Copyright (c) 2024 Orson Peters

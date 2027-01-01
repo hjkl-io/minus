@@ -35,6 +35,7 @@ use minus_sync::queue::{QueueWorker, SendDraft, cancel, retract, schedule, send_
 use minus_sync::services::Store;
 use minus_sync::sync::SyncService;
 use serde_json::Value;
+use sqlx::AssertSqlSafe;
 use sqlx::postgres::PgPoolOptions;
 use std::env;
 use tokio::sync::Mutex;
@@ -115,10 +116,13 @@ async fn connect(url: &str) -> sqlx::PgPool {
             continue;
         }
         let quoted = format!("\"{}\"", name.replace('"', "\"\""));
-        sqlx::query(&format!("CREATE SCHEMA IF NOT EXISTS {quoted}"))
-            .execute(&pool)
-            .await
-            .expect("create test schema");
+        // The name is the test database's own search path, quoted above.
+        sqlx::query(AssertSqlSafe(format!(
+            "CREATE SCHEMA IF NOT EXISTS {quoted}"
+        )))
+        .execute(&pool)
+        .await
+        .expect("create test schema");
     }
     sqlx::migrate!("./migrations")
         .run(&pool)

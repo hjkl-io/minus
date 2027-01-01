@@ -1,0 +1,30 @@
+name: Feature request
+description: Something Minus could do, or do better
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do
+      description: The task or the trouble behind the request. This matters more than the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like to happen
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      multiple: true
+      options:
+        - iPhone
+        - iPad
+        - Mac
+        - Server (minus-sync)
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: How you do it today, or how another app does it.

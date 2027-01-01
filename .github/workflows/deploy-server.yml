@@ -1,0 +1,27 @@
+name: deploy-server
+
+# Deploys minus-sync to fly.io. Run it by hand from the Actions tab.
+# Needs the secret FLY_API_TOKEN (`fly tokens create deploy -a minus-sync`).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-server
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: superfly/flyctl-actions/setup-flyctl@bbcd1a56a152a17ba6a0f72011ea586b7364cbaa # master
+      - name: Deploy
+        working-directory: server
+        # One machine: two would use all 20 connections of the Developer plan.
+        run: flyctl deploy --remote-only --ha=false
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

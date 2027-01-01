@@ -1,0 +1,59 @@
+# fly.io app config for minus-sync.
+#
+# Statelessness rule: this file must never contain a [mounts] section and the
+# app must never depend on a Fly volume. CI fails the build if a mount appears.
+# Durable state lives in managed Postgres.
+
+app = "minus-sync"
+primary_region = "fra"
+kill_signal = "SIGINT"
+kill_timeout = "10s"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "8080"
+  # Where the apps and Google reach this server. The address Google sends a
+  # sign-in back to follows from it.
+  PUBLIC_BASE_URL = "https://sync.minus.email"
+  RUST_LOG = "info,minus_sync=info"
+  LOG_FORMAT = "json"
+  RUN_MIGRATIONS = "1"
+  # Messages indexed at sign-in: the inbox first, then the newest other mail.
+  # Headers only. Gmail's allowance for one account makes this about twenty
+  # minutes, and the index must end before the hour its sign-in token lasts.
+  SYNC_INITIAL_MESSAGE_LIMIT = "3000"
+  # Server-side dispatch grace. 0 = no server hold; the retract window is
+  # client-side. It can be raised to at most 30 without a migration.
+  GRACE_HOLD_SECONDS = "0"
+  # Notifications go through the relay, as they do for a server anyone
+  # runs: sealed for the device, so the relay cannot read them.
+  PUSH_RELAY_URL = "https://relay.minus.email"
+  # Fly's proxy stands in front and writes the caller's address here; the
+  # limits on how much one caller may ask go by it.
+  CLIENT_ADDRESS_HEADER = "Fly-Client-IP"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  # The send queue and Gmail watch renewal run inside this process, so one
+  # machine must stay up or scheduled mail goes out late.
+  min_machines_running = 1
+  processes = ["app"]
+
+[[http_service.checks]]
+  grace_period = "5s"
+  interval = "15s"
+  method = "GET"
+  path = "/health"
+  timeout = "2s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
+
+[deploy]
+  strategy = "rolling"

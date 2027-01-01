@@ -1,0 +1,169 @@
+# XcodeGen spec for the App Store build. The Swift package stays the source of
+# truth; the generated Minus.xcodeproj is ignored by git.
+name: Minus
+options:
+  deploymentTarget:
+    iOS: "17.0"
+    macOS: "14.0"
+packages:
+  MinusEmailIOS:
+    path: ..
+targets:
+  Minus:
+    type: application
+    platform: iOS
+    sources:
+      - path: ../Sources/MinusEmailIOSApp
+      - path: Assets.xcassets
+      # The icon as iOS 26 and macOS 26 draw it: layers, kept sharp at any
+      # size. Assets.xcassets holds the pictures earlier systems use. Both
+      # are named AppIcon, which is how the build pairs them.
+      - path: AppIcon.icon
+        type: file
+        buildPhase: resources
+      - path: PrivacyInfo.xcprivacy
+    dependencies:
+      - package: MinusEmailIOS
+        product: MinusEmailIOSUI
+      - target: MinusEmailNotifications
+      - target: MinusEmailWidgets
+    settings:
+      base:
+        PRODUCT_NAME: Minus
+        PRODUCT_BUNDLE_IDENTIFIER: email.minus.app
+        INFOPLIST_FILE: ../Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: ../Resources/Minus.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Automatic
+  # Puts the sender beside a new-mail alert. iOS runs it, not the app.
+  MinusEmailNotifications:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: NotificationService
+      # Opening a sealed alert. The extension does not link the package,
+      # so it compiles the two files the app has in it.
+      - path: ../Sources/MinusEmailIOS/AlertSeal.swift
+      - path: ../Sources/MinusEmailIOS/AlertKeychain.swift
+    settings:
+      base:
+        PRODUCT_NAME: MinusEmailNotifications
+        PRODUCT_BUNDLE_IDENTIFIER: email.minus.app.notifications
+        INFOPLIST_FILE: ../Resources/NotificationService-Info.plist
+        CODE_SIGN_ENTITLEMENTS: ../Resources/NotificationService.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Automatic
+  # The widgets of the Home Screen and Lock Screen. The system draws them
+  # from what the app last left in the Keychain group the two share.
+  MinusEmailWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widgets
+      # What the app leaves for the widgets, and the tokens they are drawn
+      # with. The extension does not link the package, so it compiles the
+      # files the app has in it.
+      - path: ../Sources/MinusEmailIOS/WidgetSnapshot.swift
+      - path: ../Sources/MinusEmailIOS/WidgetKeychain.swift
+      - path: ../../swift/Sources/MinusEmailDesign/Color.swift
+      - path: ../../swift/Sources/MinusEmailDesign/Spacing.swift
+      - path: ../../swift/Sources/MinusEmailDesign/Typography.swift
+    settings:
+      base:
+        PRODUCT_NAME: MinusEmailWidgets
+        PRODUCT_BUNDLE_IDENTIFIER: email.minus.app.widgets
+        INFOPLIST_FILE: ../Resources/Widgets-Info.plist
+        CODE_SIGN_ENTITLEMENTS: ../Resources/Widgets.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Automatic
+  # The Mac app: the same sources built for the Mac itself, under the same
+  # name and bundle ID, so it is one app to Apple.
+  MinusEmailMac:
+    type: application
+    platform: macOS
+    sources:
+      - path: ../Sources/MinusEmailIOSApp
+      - path: Assets.xcassets
+      # The icon as iOS 26 and macOS 26 draw it: layers, kept sharp at any
+      # size. Assets.xcassets holds the pictures earlier systems use. Both
+      # are named AppIcon, which is how the build pairs them.
+      - path: AppIcon.icon
+        type: file
+        buildPhase: resources
+      - path: PrivacyInfo.xcprivacy
+    dependencies:
+      - package: MinusEmailIOS
+        product: MinusEmailIOSUI
+      - target: MinusEmailMacNotifications
+      - target: MinusEmailMacWidgets
+    settings:
+      base:
+        PRODUCT_NAME: Minus
+        PRODUCT_BUNDLE_IDENTIFIER: email.minus.app
+        INFOPLIST_FILE: ../Resources/Info-Mac.plist
+        CODE_SIGN_ENTITLEMENTS: ../Resources/Minus-Mac.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_HARDENED_RUNTIME: YES
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Automatic
+  MinusEmailMacNotifications:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: NotificationService
+      - path: ../Sources/MinusEmailIOS/AlertSeal.swift
+      - path: ../Sources/MinusEmailIOS/AlertKeychain.swift
+    settings:
+      base:
+        PRODUCT_NAME: MinusEmailNotifications
+        PRODUCT_BUNDLE_IDENTIFIER: email.minus.app.notifications
+        INFOPLIST_FILE: ../Resources/NotificationService-Mac-Info.plist
+        CODE_SIGN_ENTITLEMENTS: ../Resources/NotificationService-Mac.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        ENABLE_HARDENED_RUNTIME: YES
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Automatic
+  MinusEmailMacWidgets:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: Widgets
+      # What the app leaves for the widgets, and the tokens they are drawn
+      # with. The extension does not link the package, so it compiles the
+      # files the app has in it.
+      - path: ../Sources/MinusEmailIOS/WidgetSnapshot.swift
+      - path: ../Sources/MinusEmailIOS/WidgetKeychain.swift
+      - path: ../../swift/Sources/MinusEmailDesign/Color.swift
+      - path: ../../swift/Sources/MinusEmailDesign/Spacing.swift
+      - path: ../../swift/Sources/MinusEmailDesign/Typography.swift
+    settings:
+      base:
+        PRODUCT_NAME: MinusEmailWidgets
+        PRODUCT_BUNDLE_IDENTIFIER: email.minus.app.widgets
+        INFOPLIST_FILE: ../Resources/Widgets-Mac-Info.plist
+        CODE_SIGN_ENTITLEMENTS: ../Resources/Widgets-Mac.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        ENABLE_HARDENED_RUNTIME: YES
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Automatic
+schemes:
+  Minus:
+    build:
+      targets:
+        Minus: all
+    archive:
+      config: Release
+  MinusEmailMac:
+    build:
+      targets:
+        MinusEmailMac: all
+    archive:
+      config: Release

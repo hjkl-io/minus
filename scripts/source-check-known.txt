@@ -1,0 +1,17 @@
+# Files that broke a rule of docs/CODE-STANDARDS.md when the rule arrived.
+# `long`: lines of code, past the limit of 500. The number may only go down.
+# `long-function`: a Swift function, initializer or computed property past 100.
+# `inline-tests`: a Rust file with its tests at the bottom, not in tests/.
+# Nothing is added here. `scripts/source-check --known` prints the list as it
+# stands, for lowering a number or removing a line.
+
+long core/Sources/MinusEmailCore/GraphQL/Operations.swift 563
+long-function ios/Sources/MinusEmailIOS/MobileSampleMailbox+Mail.swift personalThreads 132
+long-function ios/Sources/MinusEmailIOS/MobileSampleMailbox+Mail.swift workThreads 135
+long-function ios/Sources/MinusEmailIOSUI/Calendar/CalendarEventDetail.swift body 157
+long-function ios/Sources/MinusEmailIOSUI/Calendar/CalendarEventForm.swift body 122
+long-function ios/Sources/MinusEmailIOSUI/Calendar/CalendarScreen.swift body 107
+long-function ios/Sources/MinusEmailIOSUI/Calendar/CalendarTimelineView.swift body 150
+long-function ios/Sources/MinusEmailIOSUI/Inbox/InboxScreen.swift body 306
+long-function ios/Sources/MinusEmailIOSUI/Settings/AccountSettingsScreen.swift body 126
+long-function ios/Sources/MinusEmailIOSUI/Thread/ThreadScreen.swift body 153

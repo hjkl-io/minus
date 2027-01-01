@@ -1,0 +1,240 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+
+permissions:
+  contents: read
+  # dorny/paths-filter lists changed files via the PR API on pull_request runs.
+  pull-requests: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: ${{ !github.event.pull_request.draft }}
+    outputs:
+      apple: ${{ steps.filter.outputs.apple }}
+      archive: ${{ steps.filter.outputs.archive }}
+      selfhost: ${{ steps.filter.outputs.selfhost }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3
+        id: filter
+        with:
+          filters: |
+            apple:
+              - "core/**"
+              - "swift/**"
+              - "ios/**"
+            # What only an archive builds: the Xcode project, the property
+            # lists and entitlements, the notification extension.
+            archive:
+              - "ios/App/**"
+              - "ios/Resources/**"
+              - "ios/scripts/**"
+              - "ios/Package.swift"
+              # The two files the extension compiles for itself.
+              - "ios/Sources/MinusEmailIOS/AlertSeal.swift"
+              - "ios/Sources/MinusEmailIOS/AlertKeychain.swift"
+              # The workflow that archives for release. A change to this
+              # file alone does not archive: say so in the pull request
+              # when the archive job itself changes, and run it by hand.
+              - ".github/workflows/testflight.yml"
+            selfhost:
+              - "selfhost/**"
+              - "server/Dockerfile"
+
+  rust:
+    name: rust
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: ${{ !github.event.pull_request.draft }}
+    defaults:
+      run:
+        working-directory: server
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/minus_test
+      # Separate schema so the kill -9 harness can truncate without racing the
+      # other Postgres-backed suites. The test creates the schema if missing.
+      TEST_KILL9_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/minus_test?options=-csearch_path%3Dminus_kill9
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: minus_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: 1.99.1
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: server
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      # File length and inline tests, for the server and the apps alike:
+      # docs/CODE-STANDARDS.md. Here because this job runs on every change.
+      - name: Source check
+        run: python3 ../scripts/source-check
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --all-targets --all-features -- -D warnings
+      - name: Test
+        run: cargo test --all-targets
+      - name: GraphQL contract is frozen
+        run: cargo run --bin export-schema -- --check ../schema/schema.graphql
+
+  # The shared core is Foundation + system SQLite only, so its latency and
+  # queue tests run on Linux instead of burning ~10x-cost macOS minutes.
+  swift-core:
+    name: swift-core
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: changes
+    if: ${{ !github.event.pull_request.draft && needs.changes.outputs.apple == 'true' }}
+    container: swift:6.0
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install SQLite and Python
+        run: apt-get update && apt-get install -y --no-install-recommends libsqlite3-dev python3
+      - name: Generated GraphQL types are current
+        working-directory: core
+        run: python3 scripts/generate-graphql-types.py --check
+      - name: GraphQL operations match the frozen schema
+        working-directory: core
+        run: python3 scripts/validate-graphql-operations.py
+      - name: Build and test
+        working-directory: core
+        run: swift build && swift test
+      # The iPhone logic target reuses the shared core and is Foundation only,
+      # so its suite runs here instead of on the macOS runner.
+      - name: iPhone logic (shared core reuse)
+        working-directory: ios
+        run: swift build --target MinusEmailIOS && swift test
+
+  # macOS minutes cost ten times Linux ones, so this waits for the Linux
+  # suite: a mistake both would find is found there.
+  swift:
+    name: swift
+    runs-on: macos-15
+    timeout-minutes: 20
+    needs: [changes, swift-core]
+    if: ${{ !github.event.pull_request.draft && needs.changes.outputs.apple == 'true' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Design tokens
+        working-directory: swift
+        run: swift build && swift test
+      - name: iOS package
+        working-directory: ios
+        run: swift build && swift test
+      # Assembles the arm64 simulator bundle. This is also the only step that
+      # compiles the UIKit/APNs path, so keep it green.
+      - name: iOS simulator bundle
+        working-directory: ios
+        run: ./scripts/build-app.sh debug
+
+  # Same runner and scripts as the TestFlight upload, minus signing. The job
+  # above already compiles every screen for the phone and for the Mac, so
+  # this runs only when what it alone builds has changed, and only once that
+  # job has passed.
+  ios-archive:
+    name: ios-archive
+    runs-on: xcode-27
+    timeout-minutes: 45
+    needs: [changes, swift]
+    if: ${{ !github.event.pull_request.draft && needs.changes.outputs.archive == 'true' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Unsigned device archive
+        run: ios/scripts/archive.sh
+      - name: Unsigned Mac archive
+        run: ios/scripts/archive-mac.sh
+
+  # The self-hosting kit as someone would use it: the image built, a setup
+  # written by `init`, and `check` run against the kit's own database.
+  selfhost:
+    name: selfhost
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: changes
+    if: ${{ needs.changes.outputs.selfhost == 'true' }}
+    defaults:
+      run:
+        working-directory: selfhost
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Build the image
+        run: docker build -t minus-sync:local ../server
+      - name: Write a setup
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/out" \
+            minus-sync:local init --domain mail.example.com --out /out
+          sed -i 's/^oauth_client_id = ""/oauth_client_id = "ci"/; s/^oauth_client_secret = ""/oauth_client_secret = "ci"/' minus.toml
+      - name: Check it and start the server
+        env:
+          MINUS_IMAGE: minus-sync:local
+        run: |
+          docker compose run --rm server check --offline
+          docker compose up -d postgres server
+          for attempt in $(seq 1 30); do
+            if docker compose exec -T postgres pg_isready -U minus -d minus >/dev/null \
+              && docker run --rm --network "container:$(docker compose ps -q server)" \
+                curlimages/curl:8.11.1 -fsS http://127.0.0.1:8080/health; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs server
+          exit 1
+
+  infra:
+    name: infra
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: ${{ !github.event.pull_request.draft }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Stateless fly.io config
+        run: bash infra/scripts/check-stateless.sh
+      - name: Validate provisioning scripts
+        run: bash -n infra/scripts/provision.sh
+      - name: Validate TOML config
+        run: |
+          python3 - <<'PY'
+          import tomllib
+          for path in ("server/fly.toml",):
+              with open(path, "rb") as handle:
+                  tomllib.load(handle)
+              print(f"valid TOML: {path}")
+          PY

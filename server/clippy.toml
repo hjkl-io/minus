@@ -1,0 +1,9 @@
+# The numbers two lints measure by. The lints themselves are switched on in
+# Cargo.toml, under [lints.clippy]. docs/CODE-STANDARDS.md has the reasons.
+
+# A function longer than this fails clippy (clippy::too_many_lines).
+too-many-lines-threshold = 100
+
+# A path written out in code with more parts than this fails clippy
+# (clippy::absolute_paths): `fs::read` passes, `std::fs::read` does not.
+absolute-paths-max-segments = 2

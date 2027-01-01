@@ -1,0 +1,73 @@
+[package]
+name = "minus-sync"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Minus sync and outbound queue service"
+default-run = "minus-sync"
+publish = false
+license = "MIT"
+
+[lib]
+name = "minus_sync"
+path = "src/lib.rs"
+
+[[bin]]
+name = "minus-sync"
+path = "src/main.rs"
+
+[[bin]]
+name = "export-schema"
+path = "src/bin/export_schema.rs"
+
+[dependencies]
+anyhow = "1.0"
+async-graphql = { version = "=7.0.16", features = ["chrono", "uuid"] }
+async-trait = "0.1"
+base64 = "0.22"
+reqwest = { version = "0.12", default-features = false, features = [
+    "rustls-tls",
+    "json",
+    "gzip",
+    "http2",
+] }
+ring = "0.17"
+url = "2"
+# Pinned: derive 7.2.x is semver-incompatible with the latest stable 7.0.16 core.
+async-graphql-derive = "=7.0.16"
+async-graphql-axum = "=7.0.16"
+async-stream = "0.3"
+axum = { version = "0.8", features = ["macros", "ws"] }
+chrono = { version = "0.4", features = ["serde"] }
+futures = "0.3"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sqlx = { version = "0.8", default-features = false, features = [
+    "runtime-tokio-rustls",
+    "postgres",
+    "uuid",
+    "chrono",
+    "json",
+    "migrate",
+    "macros",
+] }
+thiserror = "2.0"
+toml = { version = "0.8", default-features = false, features = ["parse"] }
+tokio = { version = "1.0", features = ["full"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+tower-http = { version = "0.6", features = ["limit", "trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+uuid = { version = "1.0", features = ["v4", "serde"] }
+sha2 = "0.10"
+
+[dev-dependencies]
+tokio = { version = "1.0", features = ["macros", "rt-multi-thread"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+# docs/CODE-STANDARDS.md has the reasons; clippy.toml the numbers.
+[lints.clippy]
+absolute_paths = "warn"
+too_many_lines = "warn"

@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""Checks what a linter here cannot: how long a source file is, how long a
+Swift function is, and whether a Rust source file carries its tests inline.
+docs/CODE-STANDARDS.md has the rules. Clippy holds the length of a Rust
+function.
+
+A file or a function already past its limit is listed in
+scripts/source-check-known.txt with its count. That number may only go down:
+the check fails when it grows, and asks for the entry to be lowered or removed
+when it shrinks.
+
+    scripts/source-check            check
+    scripts/source-check --known    print the list as it should be now
+"""
+
+import pathlib
+import re
+import sys
+
+LIMIT = 500
+FUNCTION_LIMIT = 100
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+KNOWN = ROOT / "scripts" / "source-check-known.txt"
+SOURCES = {
+    "server/src": "*.rs",
+    "core/Sources": "*.swift",
+    "ios/Sources": "*.swift",
+    "swift/Sources": "*.swift",
+}
+INLINE_TESTS = re.compile(r"#\[cfg\(test\)\]\s*\n\s*(?:pub )?mod \w+\s*\{")
+GENERATED = ".generated."
+SWIFT_BODY = re.compile(
+    r"^(?P<indent> *)(?:@\w+(?:\([^)]*\))? +)*(?:[\w()]+ +)*"
+    r"(?:func +(?P<func>\w+|`[^`]+`)|(?P<init>init)[?(<]|var +(?P<var>\w+))"
+)
+
+
+def code_lines(text: str, rust: bool) -> int:
+    """Lines that are neither blank nor a comment. An inline Rust test module
+    sits at the end of its file and is not counted."""
+    if rust:
+        found = INLINE_TESTS.search(text)
+        if found:
+            text = text[: found.start()]
+    count = 0
+    for line in text.splitlines():
+        line = line.strip()
+        if line and not line.startswith("//"):
+            count += 1
+    return count
+
+
+def is_code(line: str) -> bool:
+    line = line.strip()
+    return bool(line) and not line.startswith("//")
+
+
+def swift_functions(text: str) -> dict[str, int]:
+    """The lines of code inside each function, initializer and computed
+    property of a Swift file, by name. The longest wins where a name is used
+    twice. A body runs from its declaration to the closing brace at the same
+    indentation."""
+    lines = text.splitlines()
+    lengths: dict[str, int] = {}
+    for start, line in enumerate(lines):
+        found = SWIFT_BODY.match(line)
+        if not found:
+            continue
+        code = line.split("//")[0].rstrip()
+        if found["var"] and not (code.endswith("{") and "=" not in code.split("{")[0]):
+            continue
+        indent = len(found["indent"])
+        in_string, count, closed = False, 0, False
+        for inner in lines[start + 1 :]:
+            was_in_string = in_string
+            if inner.count('"""') % 2:
+                in_string = not in_string
+            if not was_in_string and inner.strip():
+                depth = len(inner) - len(inner.lstrip(" "))
+                if depth < indent:
+                    break
+                if depth == indent and inner.lstrip().startswith("}"):
+                    closed = True
+                    break
+            count += is_code(inner)
+        if closed:
+            name = found["func"] or found["init"] or found["var"]
+            lengths[name] = max(lengths.get(name, 0), count)
+    return lengths
+
+
+def long_functions() -> dict[tuple[str, str], int]:
+    """Every Swift function past the limit, by file and name."""
+    found = {}
+    for folder, pattern in SOURCES.items():
+        if pattern != "*.swift":
+            continue
+        for path in sorted((ROOT / folder).rglob(pattern)):
+            if GENERATED in path.name:
+                continue
+            name = path.relative_to(ROOT).as_posix()
+            for function, count in swift_functions(path.read_text()).items():
+                if count > FUNCTION_LIMIT:
+                    found[(name, function)] = count
+    return found
+
+
+def measure() -> dict[str, tuple[int, bool]]:
+    measured = {}
+    for folder, pattern in SOURCES.items():
+        for path in sorted((ROOT / folder).rglob(pattern)):
+            if GENERATED in path.name or "tests" in path.relative_to(ROOT / folder).parts:
+                continue
+            text = path.read_text()
+            rust = path.suffix == ".rs"
+            name = path.relative_to(ROOT).as_posix()
+            measured[name] = (
+                code_lines(text, rust),
+                rust and bool(INLINE_TESTS.search(text)),
+            )
+    return measured
+
+
+def known() -> tuple[dict[str, int], set[str], dict[tuple[str, str], int]]:
+    lengths, inline, functions = {}, set(), {}
+    for line in KNOWN.read_text().splitlines():
+        line = line.split("#")[0].strip()
+        if not line:
+            continue
+        kind, name, *rest = line.split()
+        if kind == "long":
+            lengths[name] = int(rest[0])
+        elif kind == "inline-tests":
+            inline.add(name)
+        elif kind == "long-function":
+            functions[(name, rest[0])] = int(rest[1])
+    return lengths, inline, functions
+
+
+def function_problems(allowed: dict[tuple[str, str], int]) -> list[str]:
+    """What is wrong with the length of the Swift functions, given the ones
+    already known to be long."""
+    problems = []
+    found = long_functions()
+    for (name, function), count in found.items():
+        was = allowed.get((name, function))
+        if was is None:
+            problems.append(
+                f"{name}: `{function}` is {count} lines of code, the limit is "
+                f"{FUNCTION_LIMIT}. Give its parts names of their own."
+            )
+        elif count > was:
+            problems.append(
+                f"{name}: `{function}` is {count} lines of code, and it was {was}. "
+                "A function past the limit does not grow."
+            )
+        elif count < was:
+            problems.append(
+                f"{name}: `{function}` is now {count} lines of code; lower its "
+                f"number in {KNOWN.name}."
+            )
+    for name, function in sorted(set(allowed) - set(found)):
+        problems.append(
+            f"{name}: `{function}` is no longer past the limit; remove its line "
+            f"in {KNOWN.name}."
+        )
+    return problems
+
+
+def main() -> int:
+    measured = measure()
+    if "--known" in sys.argv:
+        for name, (count, _) in measured.items():
+            if count > LIMIT:
+                print(f"long {name} {count}")
+        for name, (_, inline) in measured.items():
+            if inline:
+                print(f"inline-tests {name}")
+        for (name, function), count in long_functions().items():
+            print(f"long-function {name} {function} {count}")
+        return 0
+
+    lengths, inline_known, functions_known = known()
+    problems = function_problems(functions_known)
+    for name, (count, inline) in measured.items():
+        allowed = lengths.get(name)
+        if count > LIMIT and allowed is None:
+            problems.append(
+                f"{name}: {count} lines of code, the limit is {LIMIT}. "
+                "Put the new code in a module of its own."
+            )
+        elif allowed is not None and count > allowed:
+            problems.append(
+                f"{name}: {count} lines of code, and it was {allowed}. "
+                "A file past the limit does not grow."
+            )
+        elif allowed is not None and count < allowed:
+            fix = "remove its line" if count <= LIMIT else f"lower its number to {count}"
+            problems.append(
+                f"{name}: now {count} lines of code; {fix} in {KNOWN.name}."
+            )
+        if inline and name not in inline_known:
+            problems.append(
+                f"{name}: tests are written inline. Put them in a tests/ folder "
+                "beside the module and end the file with `#[cfg(test)] mod tests;`."
+            )
+        if not inline and name in inline_known:
+            problems.append(
+                f"{name}: its tests are no longer inline; remove its line in {KNOWN.name}."
+            )
+    for name in sorted((set(lengths) | inline_known) - set(measured)):
+        problems.append(f"{name}: listed in {KNOWN.name} and no longer there.")
+
+    for problem in problems:
+        print(problem, file=sys.stderr)
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

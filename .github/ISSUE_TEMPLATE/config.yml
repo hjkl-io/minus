@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/hjkl-io/minus/security/advisories/new
+    about: Please report a weakness privately, not as a public issue.
+  - name: Ask for beta access
+    url: https://minus.email
+    about: How to get the test versions on TestFlight.

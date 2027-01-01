@@ -1,0 +1,56 @@
+# An Minus server of your own: the server, its database, and a web server
+# that gets and renews the certificate. docs/self-hosting.md is the guide.
+#
+# `minus-sync init` writes the two files this reads: minus.toml (the
+# settings) and .env (the domain, the database password, the user to run as).
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: minus
+      POSTGRES_DB: minus
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run init first. See docs/self-hosting.md}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U minus -d minus"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  server:
+    image: ${MINUS_IMAGE:-ghcr.io/hjkl-io/minus-sync:latest}
+    restart: unless-stopped
+    # The user who owns minus.toml, so the server can read a file that
+    # nobody else can.
+    user: "${MINUS_UID:-10001}:${MINUS_GID:-10001}"
+    environment:
+      MINUS_CONFIG: /config/minus.toml
+    volumes:
+      - ./minus.toml:/config/minus.toml:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      MINUS_DOMAIN: ${MINUS_DOMAIN:?Run init first. See docs/self-hosting.md}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - server
+
+volumes:
+  postgres:
+  caddy_data:
+  caddy_config:

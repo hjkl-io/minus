@@ -1,0 +1,131 @@
+name: testflight
+
+# Uploads the app to TestFlight: for iPhone and iPad in one job, for the Mac
+# in another, so one failing does not hold the other back. Run it by hand
+# from the Actions tab, for both or for the one that changed
+# (`gh workflow run testflight -f platforms=mac`).
+# Needs secrets ASC_KEY_ID, ASC_ISSUER_ID, ASC_PRIVATE_KEY (an App Store Connect
+# API key with the Admin role, which cloud signing requires) and the variable
+# APPLE_TEAM_ID, and GOOGLE_CLIENT_ID for signing in from the device. See
+# docs/releasing.md.
+on:
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: Which apps to upload
+        type: choice
+        default: both
+        options: [both, iphone, mac]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testflight
+
+jobs:
+  iphone:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    if: github.ref == 'refs/heads/main' && inputs.platforms != 'mac'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Archive
+        # The build number is this workflow's run number: short, and one more
+        # each time. App Store Connect wants it to rise within a version. If
+        # the repository is ever recreated the run number restarts at 1:
+        # raise the version in the Info.plist files then. Start a new run
+        # rather than re-running an old one, which would reuse its number.
+        run: |
+          if [ -z "$GOOGLE_CLIENT_ID" ]; then
+            echo "::warning::No GOOGLE_CLIENT_ID variable: this build cannot keep mail on the device."
+          fi
+          ios/scripts/archive.sh "${{ github.run_number }}"
+        env:
+          # The OAuth client that signs in to Google from the device.
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          # Names the Keychain group the app shares with its extension.
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+      - name: Sign and upload
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+        run: |
+          key="$RUNNER_TEMP/asc.p8"
+          trap 'rm -f "$key"' EXIT
+          (umask 077 && printf '%s\n' "$ASC_PRIVATE_KEY" > "$key")
+          options="$RUNNER_TEMP/export.plist"
+          /usr/libexec/PlistBuddy \
+            -c "Add :method string app-store-connect" \
+            -c "Add :destination string upload" \
+            -c "Add :signingStyle string automatic" \
+            -c "Add :teamID string $APPLE_TEAM_ID" \
+            "$options"
+          xcodebuild -exportArchive \
+            -archivePath ios/build/Minus.xcarchive \
+            -exportPath "$RUNNER_TEMP/export" \
+            -exportOptionsPlist "$options" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$key" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          # Push needs the production value in the uploaded app. The upload
+          # is already done here, so a miss is a warning, not a failure.
+          # An upload leaves no export folder; Xcode's distribution log is
+          # the only local record of what was signed.
+          if grep -rhs 'aps-environment' "${TMPDIR:-/tmp}"/Minus_*.xcdistributionlogs | grep -m1 production; then
+            echo "Push entitlement is present."
+          else
+            echo "::warning::Could not confirm the push entitlement in the uploaded app."
+          fi
+
+  # The Mac app. It needs the macOS platform added to the app's record in
+  # App Store Connect.
+  mac:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    if: github.ref == 'refs/heads/main' && inputs.platforms != 'iphone'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Archive
+        # The same build number as the iPhone job of this run.
+        run: |
+          if [ -z "$GOOGLE_CLIENT_ID" ]; then
+            echo "::warning::No GOOGLE_CLIENT_ID variable: this build cannot keep mail on the device."
+          fi
+          ios/scripts/archive-mac.sh "${{ github.run_number }}"
+        env:
+          # The OAuth client that signs in to Google from the device.
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+      - name: Sign and upload
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+        run: |
+          key="$RUNNER_TEMP/asc.p8"
+          trap 'rm -f "$key"' EXIT
+          (umask 077 && printf '%s\n' "$ASC_PRIVATE_KEY" > "$key")
+          options="$RUNNER_TEMP/export-mac.plist"
+          /usr/libexec/PlistBuddy \
+            -c "Add :method string app-store-connect" \
+            -c "Add :destination string upload" \
+            -c "Add :signingStyle string automatic" \
+            -c "Add :teamID string $APPLE_TEAM_ID" \
+            "$options"
+          xcodebuild -exportArchive \
+            -archivePath ios/build/Minus-Mac.xcarchive \
+            -exportPath "$RUNNER_TEMP/export-mac" \
+            -exportOptionsPlist "$options" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$key" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"

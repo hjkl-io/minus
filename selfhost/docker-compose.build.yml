@@ -1,0 +1,12 @@
+# Builds the server from this repository in place of the published image:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+#
+# For a machine the published image is not made for (it is made for x86-64),
+# or to run a change of your own.
+
+services:
+  server:
+    image: minus-sync:local
+    build:
+      context: ../server

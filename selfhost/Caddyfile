@@ -1,0 +1,7 @@
+# The certificate for the domain is asked for and renewed without anything
+# to set up. The domain must already point at this machine, with ports 80
+# and 443 open.
+{$MINUS_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy server:8080
+}

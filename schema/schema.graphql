@@ -1,0 +1,855 @@
+type Attachment {
+	id: ID!
+	filename: String!
+	contentType: String!
+	sizeBytes: Int!
+	"""
+	SHA-256 of the plaintext attachment.
+	"""
+	sha256: String
+}
+
+
+"""
+One of the account's Google calendars.
+"""
+type Calendar {
+	id: ID!
+	name: String!
+	"""
+	The calendar's colour as `#rrggbb`, when Google gives one.
+	"""
+	color: String
+	"""
+	The account's own calendar, as opposed to one it subscribes to.
+	"""
+	primary: Boolean!
+	"""
+	The account may add events to this calendar.
+	"""
+	canEdit: Boolean!
+}
+
+type CalendarAttendee {
+	name: String
+	email: String!
+	response: CalendarResponse!
+	"""
+	This attendee is the signed-in account.
+	"""
+	isSelf: Boolean!
+	organizer: Boolean!
+}
+
+type CalendarEvent {
+	id: ID!
+	calendarId: ID!
+	"""
+	For one occurrence of a repeating event, the id of the whole series.
+	Answering, changing or deleting by this id acts on every occurrence.
+	"""
+	recurringEventId: ID
+	title: String!
+	"""
+	When the event starts. For an all-day event this is midnight UTC of
+	its first day: read the date, not the instant, so the day is the same
+	in every time zone.
+	"""
+	start: DateTime!
+	"""
+	When the event ends. For an all-day event this is midnight UTC of the
+	day after its last day.
+	"""
+	end: DateTime!
+	allDay: Boolean!
+	"""
+	The time zone a timed event was made in, as an IANA name. Its times
+	keep to that zone's clock when the clocks change.
+	"""
+	timeZone: String
+	"""
+	The signed-in account organises this event.
+	"""
+	isOrganizer: Boolean!
+	"""
+	The signed-in account may change or delete this event.
+	"""
+	canEdit: Boolean!
+	location: String
+	notes: String
+	attendees: [CalendarAttendee!]!
+	"""
+	How the signed-in account answered, when it is a guest.
+	"""
+	myResponse: CalendarResponse
+	"""
+	The event's page in Google Calendar.
+	"""
+	webUrl: String
+	"""
+	The link to join the call, when the event has one.
+	"""
+	meetingUrl: String
+	"""
+	How long before the event starts the account asked to be told of
+	it, in minutes, soonest first: the event's own reminders, or its
+	calendar's. Empty when it asked for none.
+	"""
+	reminderMinutes: [Int!]
+}
+
+"""
+An event to create, or what an existing one should become.
+
+A timed event gives `start`, `end` and the IANA `timeZone` its clock
+times are meant in; guests see it in their own. An all-day event gives
+`startDate` and `endDate` (its last day) as `YYYY-MM-DD` and no zone, so
+it is the same days everywhere.
+"""
+input CalendarEventInput {
+	calendarId: ID!
+	title: String!
+	allDay: Boolean!
+	start: DateTime
+	end: DateTime
+	startDate: String
+	endDate: String
+	timeZone: String
+	location: String
+	notes: String
+	"""
+	Email addresses. Google sends each an invitation, and tells them of
+	later changes.
+	"""
+	guests: [String!]!
+	"""
+	Adds a Google Meet link when the event has no call yet.
+	"""
+	addMeet: Boolean!
+	"""
+	Only when creating. A repeating event's pattern is not changed here.
+	"""
+	repeat: CalendarRepeatInput
+}
+
+"""
+The events that touch a range of time, on the calendars the account
+shows in Google Calendar.
+"""
+type CalendarEvents {
+	"""
+	False when the account has not granted calendar access. The lists are
+	then empty, and signing in again is what grants it.
+	"""
+	hasAccess: Boolean!
+	"""
+	False when the account has let Minus read its calendar but not
+	change it. Signing in again is what allows changes.
+	"""
+	canWrite: Boolean!
+	calendars: [Calendar!]!
+	events: [CalendarEvent!]!
+}
+
+enum CalendarFrequency {
+	DAILY
+	WEEKLY
+	MONTHLY
+	YEARLY
+}
+
+"""
+How a new event repeats: every `interval` days, weeks, months or years,
+for ever or until a last day.
+"""
+input CalendarRepeatInput {
+	frequency: CalendarFrequency!
+	"""
+	Every how many; 1 when left out.
+	"""
+	interval: Int
+	"""
+	For a timed event, the last moment an occurrence may start.
+	"""
+	until: DateTime
+	"""
+	For an all-day event, the last day, as `YYYY-MM-DD`.
+	"""
+	untilDate: String
+}
+
+enum CalendarResponse {
+	ACCEPTED
+	DECLINED
+	TENTATIVE
+	NEEDS_ACTION
+}
+
+"""
+Someone the account has exchanged mail with, offered when a recipient
+is typed.
+"""
+type Contact {
+	name: String
+	email: String!
+}
+
+"""
+Implement the DateTime<Utc> scalar
+
+The input/output is a string in RFC3339 format.
+"""
+scalar DateTime
+
+"""
+Client platform that registered an APNs device token.
+"""
+enum DevicePlatform {
+	MACOS
+	IOS
+}
+
+type DeviceRegistration {
+	id: ID!
+	platform: DevicePlatform!
+	environment: PushEnvironment!
+	"""
+	APNs topic the server will use for this device.
+	"""
+	topic: String!
+	"""
+	True when this server tells the device through the relay: a silent
+	"there is news", after which the app says what is new itself.
+	"""
+	viaRelay: Boolean!
+	createdAt: DateTime!
+	lastSeenAt: DateTime!
+}
+
+
+
+
+type Label {
+	id: ID!
+	name: String!
+	kind: LabelKind!
+	color: String
+	unreadCount: Int!
+}
+
+enum LabelKind {
+	SYSTEM
+	USER
+}
+
+type ListPatch {
+	accountId: ID!
+	cursor: String!
+	resetRequired: Boolean!
+	upserts: [ThreadSummary!]!
+	deletedThreadIds: [ID!]!
+}
+
+"""
+A message being written, kept as one of Gmail's drafts.
+"""
+type MailDraft {
+	"""
+	Gmail's id for the draft. It stays the same as the draft is rewritten.
+	"""
+	id: ID!
+	"""
+	The id of the draft's message, which is a new one every time the
+	draft is written: a different one means the draft changed.
+	"""
+	messageId: String!
+	"""
+	The thread the draft answers, when the app knows that thread.
+	"""
+	threadId: ID
+	"""
+	The message an answer is taken to answer: the thread's newest.
+	"""
+	inReplyToMessageId: ID
+	to: [String!]!
+	cc: [String!]!
+	bcc: [String!]!
+	"""
+	The address it is to be sent from.
+	"""
+	from: String
+	subject: String!
+	"""
+	The draft as plain text. One written elsewhere with formatting is
+	given without it.
+	"""
+	bodyText: String!
+	"""
+	The draft carries files. They are not given here.
+	"""
+	hasAttachments: Boolean!
+	updatedAt: DateTime!
+}
+
+type MailboxDelta {
+	"""
+	Cursor to pass on the next `mailboxDelta` call.
+	"""
+	nextCursor: String!
+	hasMore: Boolean!
+	"""
+	True when the supplied cursor is too old and the client must resync.
+	"""
+	resetRequired: Boolean!
+	upserts: [ThreadSummary!]!
+	labels: [Label!]!
+	deletedThreadIds: [ID!]!
+}
+
+type Message {
+	id: ID!
+	threadId: ID!
+	from: Participant!
+	to: [Participant!]!
+	cc: [Participant!]!
+	subject: String!
+	snippet: String!
+	"""
+	Plaintext body over TLS. The server decrypts it just-in-time from the
+	encrypted cache; it is never stored plaintext.
+	"""
+	bodyText: String
+	bodyHtml: String
+	"""
+	SHA-256 of the plaintext body.
+	"""
+	bodySha256: String
+	receivedAt: DateTime!
+	unread: Boolean!
+	hasAttachments: Boolean!
+	attachments: [Attachment!]!
+}
+
+"""
+Composed body sent over TLS. The server encrypts it before persisting and
+returns only encryption metadata, never key material.
+"""
+input MessageBodyInput {
+	text: String!
+	html: String
+}
+
+type Mutation {
+	"""
+	Apply one triage action to one or more threads. Requires an idempotency
+	key so retries cannot double-apply.
+	"""
+	triage(input: TriageInput!): TriagePayload!
+	"""
+	Release a composed message. Rows start `queued`: the 5s retract window is
+	client-side, so the server dispatches as soon as the client releases.
+	A deployment-config grace hold (`graceHoldSeconds`, default 0) may put
+	the row in `held` and set `retractUntil` without a client request.
+	Dispatch is idempotent on `idempotencyKey`.
+	"""
+	sendMessage(input: SendMessageInput!): SendMessagePayload!
+	"""
+	Schedule a message. The row survives restarts because the timer wheel is
+	only an optimization over `scheduled_at` in Postgres.
+	"""
+	scheduleSend(input: ScheduleSendInput!): SendMessagePayload!
+	"""
+	Cancel a scheduled message before dispatch.
+	"""
+	cancelScheduledSend(id: ID!, idempotencyKey: String!): OutboundQueueRow!
+	"""
+	Register an APNs device token for new-mail pushes. Re-registering the
+	same token refreshes it instead of creating a duplicate device.
+	"""
+	registerDevice(input: RegisterDeviceInput!): DeviceRegistration!
+	"""
+	Drop a device token so this account stops receiving pushes on it.
+	"""
+	unregisterDevice(token: String!): Boolean!
+	"""
+	Erases the signed-in account from this server, with everything kept
+	for it, and gives its permission back to Google. Every device of the
+	account is signed out by it. Nothing in the mailbox itself changes.
+	"""
+	deleteAccount: Boolean!
+	"""
+	Keeps a message being written as a Gmail draft: a new one, or in
+	place of the one `input.id` names. Text only.
+	"""
+	saveDraft(input: SaveDraftInput!): SavedDraftRef!
+	"""
+	Deletes a Gmail draft. One already gone is no error.
+	"""
+	deleteDraft(id: ID!): Boolean!
+	"""
+	Adds an event to one of the account's calendars. Guests are sent
+	Google's invitation. Needs the account to have allowed calendar
+	changes (`CalendarEvents.canWrite`).
+	"""
+	createCalendarEvent(input: CalendarEventInput!): CalendarEvent!
+	"""
+	Changes an event. With the id of one occurrence of a repeating event
+	only that occurrence changes; the pattern itself is not changed here.
+	"""
+	updateCalendarEvent(id: ID!, input: CalendarEventInput!): CalendarEvent!
+	"""
+	Deletes an event; with a `recurringEventId`, every occurrence.
+	"""
+	deleteCalendarEvent(id: ID!): Boolean!
+	"""
+	Answers an invitation; with a `recurringEventId`, for every
+	occurrence. The organiser is told.
+	"""
+	respondToCalendarEvent(id: ID!, response: CalendarResponse!): CalendarEvent!
+	"""
+	Retract a message during the retract window. Once the provider has
+	accepted a message it cannot be recalled.
+	"""
+	retractSend(id: ID!, idempotencyKey: String!): OutboundQueueRow!
+}
+
+type OutboundQueueRow {
+	id: ID!
+	accountId: ID!
+	state: OutboundQueueState!
+	"""
+	Stable dedupe key for the mutation that created this row.
+	"""
+	idempotencyKey: String!
+	"""
+	Device-side key, kept so a retried client request cannot duplicate a send.
+	"""
+	clientIdempotencyKey: String
+	to: [String!]!
+	cc: [String!]!
+	bcc: [String!]!
+	subject: String!
+	"""
+	SHA-256 of the plaintext body, used for integrity and dedupe.
+	"""
+	bodySha256: String
+	inReplyToMessageId: ID
+	sendAndArchive: Boolean!
+	scheduledAt: DateTime
+	holdUntil: DateTime
+	retractUntil: DateTime
+	attempts: Int!
+	leaseOwner: String
+	leaseExpiresAt: DateTime
+	providerMessageId: String
+	lastError: String
+	"""
+	True when a failed dispatch needs a human or retry decision.
+	"""
+	needsAttention: Boolean!
+	createdAt: DateTime!
+	updatedAt: DateTime!
+	audit: [QueueAuditEntry!]!
+}
+
+"""
+Durable outbound queue states.
+
+The contractual happy path is `held -> queued -> scheduled -> sent` with
+`cancelled` reachable before dispatch. `failed` is a needs-attention
+terminal for dispatches whose retry budget is exhausted; it never silently
+disappears.
+"""
+enum OutboundQueueState {
+	HELD
+	QUEUED
+	SCHEDULED
+	SENT
+	CANCELLED
+	FAILED
+}
+
+type Participant {
+	name: String
+	email: String!
+}
+
+"""
+The server's part of the time an alert takes: from Gmail's webhook
+arriving to Apple's push service accepting the alert. The client
+measures its own part from `eventAt`.
+"""
+type PushDeliveryStats {
+	windowSeconds: Int!
+	total: Int!
+	accepted: Int!
+	failed: Int!
+	unregistered: Int!
+	p50Milliseconds: Float
+	p95Milliseconds: Float
+	lastSentAt: DateTime
+}
+
+"""
+APNs environment a device token belongs to. Sandbox and production tokens
+are not interchangeable.
+"""
+enum PushEnvironment {
+	SANDBOX
+	PRODUCTION
+}
+
+type Query {
+	"""
+	Incremental mailbox sync. Omit `cursor` for a full snapshot; pass the
+	previous `nextCursor` for the delta.
+	"""
+	mailboxDelta(cursor: String): MailboxDelta!
+	"""
+	Full thread with messages. Returns null when the thread does not exist or
+	is not visible to the authenticated account.
+	"""
+	thread(id: ID!): Thread
+	search(		query: String!,		limit: Int,		cursor: String,		scope: SearchScope,
+		"""
+		Only threads under this label. With it the query may be empty.
+		"""
+		labelId: ID
+	): SearchConnection!
+	"""
+	Scheduled view and needs-attention surface.
+	"""
+	outboundQueue(states: [OutboundQueueState!], limit: Int): [OutboundQueueRow!]!
+	"""
+	How long a visible alert took on the server: from Gmail's webhook
+	arriving to Apple's push service accepting the alert. An app measures
+	its own part from the payload's `eventAt`.
+	"""
+	pushDeliveryStats(windowSeconds: Int): PushDeliveryStats!
+	"""
+	The messages being written that Gmail holds as drafts, the newest
+	first, read from Gmail on request.
+	"""
+	drafts: [MailDraft!]!
+	"""
+	The events that touch `from`..`to` on the calendars the account shows
+	in Google Calendar, read from Google on request. `hasAccess` is false
+	when the account has not granted calendar access.
+	"""
+	calendarEvents(from: DateTime!, to: DateTime!): CalendarEvents!
+	"""
+	The people the account has exchanged mail with, best first: those it
+	has written to, most often first, then those who wrote to it.
+	"""
+	contacts(limit: Int): [Contact!]!
+	"""
+	The authenticated account. A server running without a database
+	returns an account that is plainly made up.
+	"""
+	viewer: Viewer!
+}
+
+type QueueAuditEntry {
+	id: ID!
+	queueId: ID!
+	fromState: OutboundQueueState
+	toState: OutboundQueueState!
+	actor: String!
+	detail: String
+	idempotencyKey: String
+	occurredAt: DateTime!
+}
+
+type QueueStateEvent {
+	queueId: ID!
+	accountId: ID!
+	previousState: OutboundQueueState
+	state: OutboundQueueState!
+	row: OutboundQueueRow!
+	occurredAt: DateTime!
+}
+
+input RegisterDeviceInput {
+	"""
+	Opaque APNs device token from the system push registration callback.
+	"""
+	token: String!
+	platform: DevicePlatform!
+	"""
+	Defaults to `SANDBOX`; production builds must send `PRODUCTION`.
+	"""
+	environment: PushEnvironment
+	"""
+	App bundle topic. Defaults to the server `APNS_TOPIC`.
+	"""
+	bundleId: String
+	"""
+	The key the device got from the relay, for a server that sends
+	through it. A server with its own push key ignores it.
+	"""
+	relayKey: String
+	"""
+	The public half of a key pair the device made, for alerts sent
+	through the relay: 32 bytes of X25519, base64url. The server seals
+	an alert's text with it so that only this device can read it.
+	"""
+	alertKey: String
+}
+
+"""
+A message being written, to keep as a Gmail draft. Text only: files are
+not sent with it.
+"""
+input SaveDraftInput {
+	"""
+	The draft to write in place of, from an earlier `saveDraft` or from
+	`drafts`. Without it a new draft is made.
+	"""
+	id: ID
+	to: [String!]!
+	cc: [String!]!
+	bcc: [String!]!
+	subject: String!
+	bodyText: String!
+	"""
+	One of the account's own addresses. The default one when absent.
+	"""
+	from: String
+	"""
+	The thread an answer or a forward belongs to.
+	"""
+	threadId: ID
+	"""
+	The message being answered.
+	"""
+	inReplyToMessageId: ID
+}
+
+"""
+The draft Gmail kept.
+"""
+type SavedDraftRef {
+	id: ID!
+	messageId: String!
+}
+
+input ScheduleSendInput {
+	accountId: ID!
+	to: [String!]!
+	cc: [String!]!
+	bcc: [String!]!
+	subject: String!
+	"""
+	Plaintext body over TLS; the server envelope-encrypts it at rest.
+	"""
+	body: MessageBodyInput!
+	scheduledAt: DateTime!
+	inReplyToMessageId: ID
+	sendAndArchive: Boolean!
+	idempotencyKey: String!
+	clientIdempotencyKey: String
+	"""
+	One of the viewer's `sendAs` addresses; the default when absent.
+	"""
+	from: String
+	"""
+	Files to attach, by the `id` the upload route (`POST
+	/attachments/uploads`) answered with. Each can go out with one
+	message.
+	"""
+	attachmentIds: [ID!]
+	"""
+	Attachments of received messages to send again, by `Attachment.id`.
+	The server reads them from the provider when it sends.
+	"""
+	forwardAttachmentIds: [ID!]
+}
+
+type SearchConnection {
+	threads: [ThreadSummary!]!
+	nextCursor: String
+	totalEstimate: Int!
+}
+
+enum SearchScope {
+	ALL
+	INBOX
+	SENT
+	DRAFTS
+	SCHEDULED
+}
+
+type SendAsAddress {
+	email: String!
+	name: String
+	isDefault: Boolean!
+	"""
+	The address's Gmail signature as plain text; null when it has none.
+	"""
+	signature: String
+}
+
+input SendMessageInput {
+	accountId: ID!
+	to: [String!]!
+	cc: [String!]!
+	bcc: [String!]!
+	subject: String!
+	"""
+	Plaintext body over TLS; the server envelope-encrypts it at rest.
+	"""
+	body: MessageBodyInput!
+	inReplyToMessageId: ID
+	sendAndArchive: Boolean!
+	idempotencyKey: String!
+	clientIdempotencyKey: String
+	"""
+	One of the viewer's `sendAs` addresses; the default when absent.
+	"""
+	from: String
+	"""
+	Files to attach, by the `id` the upload route (`POST
+	/attachments/uploads`) answered with. Each can go out with one
+	message.
+	"""
+	attachmentIds: [ID!]
+	"""
+	Attachments of received messages to send again, by `Attachment.id`.
+	The server reads them from the provider when it sends.
+	"""
+	forwardAttachmentIds: [ID!]
+}
+
+type SendMessagePayload {
+	row: OutboundQueueRow!
+	"""
+	True when an existing row matched the idempotency key.
+	"""
+	deduplicated: Boolean!
+}
+
+
+type Subscription {
+	"""
+	Mailbox list patches for the signed-in account.
+	"""
+	listPatches(accountId: ID): ListPatch!
+	"""
+	Per-thread updates for an open conversation.
+	"""
+	threadUpdates(threadId: ID!): ThreadUpdate!
+	"""
+	Outbound queue transitions: scheduled send, cancel, retract, sent,
+	needs-attention.
+	"""
+	queueState(accountId: ID): QueueStateEvent!
+}
+
+type Thread {
+	id: ID!
+	subject: String!
+	participants: [Participant!]!
+	labels: [Label!]!
+	lastMessageAt: DateTime!
+	unread: Boolean!
+	starred: Boolean!
+	messages: [Message!]!
+}
+
+type ThreadSummary {
+	id: ID!
+	subject: String!
+	snippet: String!
+	participants: [Participant!]!
+	lastMessageAt: DateTime!
+	unread: Boolean!
+	starred: Boolean!
+	labels: [Label!]!
+	messageCount: Int!
+	hasAttachments: Boolean!
+	"""
+	Set while the thread is snoozed: when it returns to the inbox.
+	"""
+	snoozedUntil: DateTime
+}
+
+type ThreadUpdate {
+	threadId: ID!
+	kind: ThreadUpdateKind!
+	thread: Thread
+	occurredAt: DateTime!
+}
+
+enum ThreadUpdateKind {
+	UPSERTED
+	DELETED
+	TRIAGE_CHANGED
+	LABELS_CHANGED
+}
+
+enum TriageAction {
+	ARCHIVE
+	MOVE_TO_INBOX
+	MARK_READ
+	MARK_UNREAD
+	STAR
+	UNSTAR
+	TRASH
+	UNTRASH
+	SNOOZE
+	UNSNOOZE
+	APPLY_LABEL
+	REMOVE_LABEL
+}
+
+input TriageInput {
+	threadIds: [ID!]!
+	action: TriageAction!
+	labelIds: [ID!]
+	snoozeUntil: DateTime
+	"""
+	Client-generated idempotency key so retries do not double-apply.
+	"""
+	idempotencyKey: String!
+}
+
+type TriagePayload {
+	threadIds: [ID!]!
+	action: TriageAction!
+	appliedAt: DateTime!
+	"""
+	Opaque token the client can use for an optimistic undo.
+	"""
+	undoToken: String!
+}
+
+type Viewer {
+	accountId: ID!
+	email: String!
+	provider: String!
+	syncCursor: String!
+	"""
+	The addresses this account may send from. Empty until the first
+	sign-in after the server learned to ask.
+	"""
+	sendAs: [SendAsAddress!]!
+	"""
+	True when Google no longer accepts the account's sign-in. Mail does
+	not arrive or send until the person signs in with Google again.
+	"""
+	needsReconnect: Boolean!
+	"""
+	Where the account's own picture is at Google; null when the account
+	has none, or signed in before the server asked for it.
+	"""
+	pictureUrl: String
+}
+
+directive @include(if: Boolean!) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+directive @skip(if: Boolean!) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+directive @specifiedBy(url: String!) on SCALAR
+schema {
+	query: Query
+	mutation: Mutation
+	subscription: Subscription
+}

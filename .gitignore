@@ -1,0 +1,31 @@
+# Rust
+/server/target/
+**/*.rs.bk
+
+# Swift Package Manager
+.build/
+.swiftpm/
+*.xcodeproj
+*.xcworkspace
+DerivedData/
+Package.resolved
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+
+# Tooling
+__pycache__/
+*.pyc
+/tmp/
+
+*.log
+
+# iPhone bundle output
+/ios/build/

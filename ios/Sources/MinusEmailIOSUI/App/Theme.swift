@@ -1,4 +1,5 @@
 import MinusEmailDesign
+import MinusEmailIOS
 import SwiftUI
 
 /// Design tokens applied to SwiftUI. Everything visual comes from
@@ -29,6 +30,18 @@ extension View {
     func minusEmailType(_ style: MinusEmailTypeStyle) -> some View {
         font(style.font)
             .lineSpacing(style.lineSpacing)
+    }
+}
+
+extension Appearance {
+    /// What the app asks the system to draw it as. Nil leaves it to the
+    /// device's own setting.
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: return nil
+        case .light: return .light
+        case .dark: return .dark
+        }
     }
 }
 

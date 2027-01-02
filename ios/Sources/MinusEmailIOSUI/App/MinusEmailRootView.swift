@@ -264,6 +264,7 @@ public struct MinusEmailRootView: View {
     @EnvironmentObject private var accounts: MobileAccountsModel
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.scenePhase) private var scenePhase
+    @AppStorage(Appearance.key) private var appearance = Appearance.system.rawValue
 
     public init() {}
 
@@ -289,6 +290,7 @@ public struct MinusEmailRootView: View {
         .environment(\.minusEmailPalette, palette)
         .tint(palette.accent.color)
         .minusEmailScreenBackground(palette)
+        .preferredColorScheme(Appearance(stored: appearance).colorScheme)
         #if os(macOS)
         // The window has no bar of its own: each screen draws one.
         .toolbar(.hidden, for: .windowToolbar)

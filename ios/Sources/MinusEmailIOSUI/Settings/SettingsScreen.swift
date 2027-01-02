@@ -18,6 +18,7 @@ struct SettingsScreen: View {
     var pageOpened: (Bool) -> Void = { _ in }
 
     @State private var confirmSignOut = false
+    @AppStorage(Appearance.key) private var appearance = Appearance.system.rawValue
     #if os(macOS)
     @State private var macPresence = MacPresence.current
     #endif
@@ -27,6 +28,7 @@ struct SettingsScreen: View {
             PageForm(rows: .boxed) {
                 accountsSection
                 readingSection
+                lookSection
                 #if os(macOS)
                 macSection
                 #endif
@@ -134,6 +136,18 @@ struct SettingsScreen: View {
             )
         } header: {
             FormHeading("Reading")
+        }
+    }
+
+    private var lookSection: some View {
+        Section {
+            Picker("Theme", selection: $appearance) {
+                ForEach(Appearance.allCases, id: \.self) { choice in
+                    Text(choice.title).tag(choice.rawValue)
+                }
+            }
+        } header: {
+            FormHeading("Look and feel")
         }
     }
 
